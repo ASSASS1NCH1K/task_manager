@@ -15,14 +15,19 @@ class TaskListView(LoginRequiredMixin, ListView):
         queryset = Task.objects.filter(owner=self.request.user)
         status = self.request.GET.get('status', '')
         valid_statuses = Task.Status.values
+
         self.current_status = status if status in valid_statuses else ''
+
         if self.current_status:
             queryset = queryset.filter(status=self.current_status)
+
         return queryset.order_by('-created_at', '-id')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        
         context['current_status'] = getattr(self, 'current_status', '')
+
         return context
 
 

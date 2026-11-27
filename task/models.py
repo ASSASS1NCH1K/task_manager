@@ -14,12 +14,17 @@ class Task(models.Model):
         related_name='tasks',
         verbose_name='Владелец',
     )
+
     title = models.CharField(max_length=150, verbose_name='Название')
+
     description = models.TextField(blank=True, verbose_name='Описание')
+
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.TODO, verbose_name='Статус'
     )
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата изменения')
 
     class Meta:
