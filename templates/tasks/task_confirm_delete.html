@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Удаление задачи — TaskFlow{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'tasks:list' %}">Мои задачи</a><span>/</span> Удаление</div>
+<section class="confirm-card">
+    <div class="warning-icon">!</div>
+    <div class="eyebrow">ПОДТВЕРЖДЕНИЕ ДЕЙСТВИЯ</div>
+    <h1>Удалить задачу?</h1>
+    <p>Вы собираетесь удалить <strong>«{{ object.title }}»</strong>. Это действие нельзя отменить.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Да, удалить</button>
+        <a class="btn btn-quiet" href="{% url 'tasks:detail' object.pk %}">Нет, вернуться</a>
+    </form>
+</section>
+{% endblock %}

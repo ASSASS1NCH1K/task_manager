@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Мои задачи — TaskFlow{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">ЛИЧНЫЙ ПРОСТРАНСТВО</div><h1>Мои задачи<span class="title-dot">.</span></h1>
+    <p class="muted">Сосредоточьтесь на важном — остальное под контролем.</p></div>
+    <a class="btn btn-primary" href="{% url 'tasks:create' %}"><span class="plus">＋</span> Новая задача</a>
+</div>
+<div class="toolbar">
+    <div class="filter-tabs">
+        <a class="{% if not current_status %}active{% endif %}" href="{% url 'tasks:list' %}">Все</a>
+        <a class="{% if current_status == 'todo' %}active{% endif %}" href="?status=todo">Новые</a>
+        <a class="{% if current_status == 'in_progress' %}active{% endif %}" href="?status=in_progress">В работе</a>
+        <a class="{% if current_status == 'done' %}active{% endif %}" href="?status=done">Выполнены</a>
+    </div>
+    <span class="result-count">{{ page_obj.paginator.count }} задач</span>
+</div>
+<div class="task-list">
+    {% for task in tasks %}
+    <article class="task-row">
+        <div class="task-symbol {% if task.status == 'done' %}symbol-done{% elif task.status == 'in_progress' %}symbol-progress{% endif %}">
+            {% if task.status == 'done' %}✓{% elif task.status == 'in_progress' %}◷{% else %}○{% endif %}
+        </div>
+        <div class="task-main">
+            <a class="task-title" href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a>
+            {% if task.description %}<p>{{ task.description|truncatechars:110 }}</p>{% else %}<p class="subtle">Без описания</p>{% endif %}
+            <span class="task-date">Создана {{ task.created_at|date:"d.m.Y · H:i" }}</span>
+        </div>
+        <span class="status status-{{ task.status }}">{{ task.get_status_display }}</span>
+        <a class="row-arrow" href="{% url 'tasks:detail' task.pk %}" aria-label="Открыть задачу">↗</a>
+    </article>
+    {% empty %}
+    <div class="empty-state"><div class="empty-icon">✦</div><h2>Здесь пока пусто</h2>
+        <p>{% if current_status %}В этой категории пока нет задач.{% else %}Создайте первую задачу и начните воплощать планы в жизнь.{% endif %}</p>
+        <a class="btn btn-primary" href="{% url 'tasks:create' %}">Создать задачу</a>
+    </div>
+    {% endfor %}
+</div>
+{% if is_paginated %}
+<div class="pagination">
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    <div class="page-actions">
+        {% if page_obj.has_previous %}
+            <a href="?{% if current_status %}status={{ current_status }}&{% endif %}page={{ page_obj.previous_page_number }}">← Назад</a>
+        {% else %}<span class="disabled">← Назад</span>{% endif %}
+        {% if page_obj.has_next %}
+            <a href="?{% if current_status %}status={{ current_status }}&{% endif %}page={{ page_obj.next_page_number }}">Далее →</a>
+        {% else %}<span class="disabled">Далее →</span>{% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

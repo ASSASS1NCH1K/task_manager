@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Редактирование{% else %}Новая задача{% endif %} — TaskFlow{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'tasks:list' %}">Мои задачи</a><span>/</span> {% if object %}Редактирование{% else %}Новая задача{% endif %}</div>
+<section class="form-card">
+    <div class="eyebrow">{% if object %}ОБНОВЛЕНИЕ ЗАДАЧИ{% else %}НОВАЯ ЗАПИСЬ{% endif %}</div>
+    <h1>{% if object %}Изменить задачу{% else %}Создать задачу<span class="title-dot">.</span>{% endif %}</h1>
+    <p class="muted">Заполните информацию ниже. Поля со звёздочкой обязательны.</p>
+    <form method="post" class="form-stack task-form">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="field-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<div class="error-box">{{ error }}</div>{% endfor %}
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">{% if object %}Сохранить изменения{% else %}Создать задачу{% endif %} <span>→</span></button>
+            <a class="btn btn-quiet" href="{% if object %}{% url 'tasks:detail' object.pk %}{% else %}{% url 'tasks:list' %}{% endif %}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
